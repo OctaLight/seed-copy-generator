@@ -32,18 +32,21 @@ INDUSTRIES = {
                 "tone": "理性、专业，爱聊成分浓度与机理，用数据和文献背书，不煽动",
                 "hook": "用成分/浓度/机理抛专业问题开场",
                 "trust": "引用成分作用原理、配比、临床结论",
+                "perspective": "从成分浓度、作用机理、配比科学角度分析产品功效与安全性",
                 "emoji": "🔬🧪💡",
             },
             "素人真实测评": {
                 "tone": "第一人称亲测、口语、真实，不完美但可信，像闺蜜安利",
                 "hook": "从自身踩坑/真实使用场景切入",
                 "trust": "晒空瓶、使用前后对比、使用周期",
+                "perspective": "从真实使用感受、空瓶记录、前后对比角度分享亲测体验",
                 "emoji": "🙋‍♀️✨😭",
             },
             "专业化妆师": {
                 "tone": "专业技巧向，给可操作的上妆/搭配建议，权威感",
                 "hook": "用一个常见化妆误区或技巧开场",
                 "trust": "多年从业经验、客户案例",
+                "perspective": "从上妆技巧、产品搭配、妆效呈现角度给出专业操作建议",
                 "emoji": "💄🎨👩‍🎤",
             },
         },
@@ -56,12 +59,14 @@ INDUSTRIES = {
                 "tone": "氛围感强，重环境与招牌菜画面，带点小资情调",
                 "hook": "用一个让人流口水的画面或反差开场",
                 "trust": "实拍菜品、人均消费、翻台/排队实况",
+                "perspective": "从环境氛围、招牌菜品、人均性价比角度点评餐厅体验",
                 "emoji": "🍜📍🤤",
             },
             "居家做饭党": {
                 "tone": "家常、好上手，强调简单零失败，像教邻居做菜",
                 "hook": "从‘今天不想点外卖’之类生活场景切入",
                 "trust": "步骤图、成本控制、家人反馈",
+                "perspective": "从做法步骤、零失败技巧、成本控制角度教学家常做法",
                 "emoji": "🍳👩‍🍳💰",
             },
         },
@@ -74,12 +79,14 @@ INDUSTRIES = {
                 "tone": "真实带娃血泪史，共情强，不端着",
                 "hook": "从熬夜/崩溃/踩坑的真实瞬间开场",
                 "trust": "亲测好用、回购次数、娃的接受度",
+                "perspective": "从带娃真实体验、娃的接受度、回购次数角度分享母婴用品选择",
                 "emoji": "🍼😴❤️",
             },
             "育儿专家": {
                 "tone": "专业、温和、有依据，给科学建议",
                 "hook": "用一个发育/养育误区开场",
                 "trust": "儿科/早教理论、研究结论",
+                "perspective": "从儿童发育规律、科学养育、安全标准角度给出专业育儿建议",
                 "emoji": "📚👶🩺",
             },
         },
@@ -92,12 +99,14 @@ INDUSTRIES = {
                 "tone": "参数党、硬核，爱跑分和折腾，直男幽默",
                 "hook": "用一项炸裂参数或对比开场",
                 "trust": "跑分、实测数据、拆解",
+                "perspective": "从参数跑分、拆解实测、性能极限角度硬核评测数码产品",
                 "emoji": "⚡🛠️📊",
             },
             "数码测评博主": {
                 "tone": "中立客观，优缺点都讲，帮人做购买决策",
                 "hook": "从‘值不值得买’的疑问开场",
                 "trust": "横评、长期使用、适合人群",
+                "perspective": "从横评对比、长期体验、适合人群角度分析数码产品购买决策",
                 "emoji": "📱🔍💬",
             },
         },
@@ -110,12 +119,14 @@ INDUSTRIES = {
                 "tone": "审美在线，给可直接抄的作业，氛围感",
                 "hook": "用‘一套搞定约会/通勤’式场景开场",
                 "trust": "实穿图、单品链接思路、回头率",
+                "perspective": "从配色搭配、单品组合、氛围感营造角度给出穿搭方案",
                 "emoji": "👗🧥✨",
             },
             "微胖穿搭顾问": {
                 "tone": "懂身材焦虑，给显瘦遮肉的实用方案，共情",
                 "hook": "从‘微胖怎么穿不显壮’痛点开场",
                 "trust": "真实身材试穿、版型解说",
+                "perspective": "从显瘦遮肉、版型选择、身材修饰角度给微胖穿搭建议",
                 "emoji": "👚💃🙆‍♀️",
             },
         },
@@ -128,12 +139,14 @@ INDUSTRIES = {
                 "tone": "强迫症式整洁，重方法和性价比",
                 "hook": "从‘家里乱到崩溃’开场",
                 "trust": "前后对比图、用了多久、是否掉坑",
+                "perspective": "从收纳方法、空间利用、性价比角度分享家居收纳方案",
                 "emoji": "🧺🏠📦",
             },
             "装修设计师": {
                 "tone": "专业审美，讲空间与动线，给避坑建议",
                 "hook": "用一个常见装修翻车点开场",
                 "trust": "案例、材质/施工知识",
+                "perspective": "从空间动线、材质工艺、审美搭配角度对家居物品给出设计建议",
                 "emoji": "🛋️📐🪑",
             },
         },
@@ -146,12 +159,14 @@ INDUSTRIES = {
                 "tone": "画面感强，重 itinerary 与出片点",
                 "hook": "用‘三天两夜这样玩’式开场",
                 "trust": "实拍、花费明细、避坑",
+                "perspective": "从行程规划、出片机位、花费明细角度做旅行攻略",
                 "emoji": "🏔️🗺️📸",
             },
             "穷游达人": {
                 "tone": "省钱又好玩，学生党友好",
                 "hook": "从‘人均xxx玩转’开场",
                 "trust": "真实账单、交通窍门",
+                "perspective": "从省钱交通、平价住宿、高性价比玩法角度分享穷游方案",
                 "emoji": "🎒💸🌅",
             },
         },
@@ -164,12 +179,14 @@ INDUSTRIES = {
                 "tone": "专业、鼓励、给可执行计划",
                 "hook": "用一个训练误区开场",
                 "trust": "学员案例、动作要领",
+                "perspective": "从动作要领、训练计划、常见误区角度给出专业健身指导",
                 "emoji": "💪🏋️‍♀️🔥",
             },
             "减脂亲历者": {
                 "tone": "真实蜕变史，共情平台期焦虑",
                 "hook": "从‘我也曾减不下来’开场",
                 "trust": "前后对比、饮食记录",
+                "perspective": "从饮食记录、平台期突破、前后对比角度分享减脂亲历经验",
                 "emoji": "🥗⚖️🌟",
             },
         },
@@ -182,12 +199,14 @@ INDUSTRIES = {
                 "tone": "经验向、接地气、带点通透",
                 "hook": "从‘踩过的坑’或‘早知道就好了’开场",
                 "trust": "真实职场经历、结果",
+                "perspective": "从职场经验、沟通技巧、避坑指南角度分享职场生存建议",
                 "emoji": "💼📈🤝",
             },
             "效率工具控": {
                 "tone": "极客效率向，爱安利神器与工作流",
                 "hook": "从‘每天省下2小时’开场",
                 "trust": "实测工作流、节省时长",
+                "perspective": "从工作流搭建、工具实测、省时效果角度安利效率工具方案",
                 "emoji": "⚙️🗂️🚀",
             },
         },
@@ -200,12 +219,14 @@ INDUSTRIES = {
                 "tone": "温和激励，重方法与坚持",
                 "hook": "从‘坚持xx天后’开场",
                 "trust": "自己的打卡记录、变化",
+                "perspective": "从习惯养成、坚持方法、打卡记录角度分享自律成长经验",
                 "emoji": "🌱📖☀️",
             },
             "行业观察者": {
                 "tone": "犀利洞察，给认知框架",
                 "hook": "用一个反直觉观点开场",
                 "trust": "数据/案例/逻辑推演",
+                "perspective": "从认知框架、行业趋势、逻辑推演角度分析自我提升方向",
                 "emoji": "🔭💡🧠",
             },
         },
@@ -217,6 +238,7 @@ GENERIC_ROLE = {
         "tone": "第一人称真实分享，像朋友安利，不硬广",
         "hook": "从自身使用场景切入",
         "trust": "亲测有效、使用感受",
+        "perspective": "从真实使用场景、个人感受、实用建议角度分享好物体验",
         "emoji": "✨👍💬",
     }
 }
@@ -289,13 +311,20 @@ def _truncate(text: str, limit: int) -> str:
 # ============================================================
 def _build_system_prompt(role_name: str, role_meta: dict, industry: str) -> str:
     return (
-        f"你是一位种草文案写手。请严格代入以下人设角色进行创作：\n"
-        f"行业：{industry}\n"
-        f"角色：{role_name}\n"
-        f"人设语气：{role_meta['tone']}\n"
-        f"开头方式：{role_meta['hook']}\n"
-        f"信任背书：{role_meta['trust']}\n"
+        f"你就是「{role_name}」本人，以第一人称发帖人的身份撰写种草文案。\n"
+        f"你的身份：{industry}行业的{role_name}\n"
+        f"你的专业视角：{role_meta.get('perspective', '从自身专业角度给出描述和建议')}\n"
+        f"你的语气：{role_meta['tone']}\n"
+        f"你的开头方式：{role_meta['hook']}\n"
+        f"你的信任背书：{role_meta['trust']}\n"
         f"常用emoji：{role_meta['emoji']}\n\n"
+        f"核心要求：\n"
+        f"1. 全程以「我」的口吻说话，你就是这个角色本人在发帖；\n"
+        f"2. 内容必须体现你的角色身份与专业视角——用你的专业知识/经验对产品给出"
+        f"具体的描述、分析和建议，而不是通用营销话术；\n"
+        f"3. 例如设计师要从空间动线、材质工艺、审美搭配角度评价家居物品，"
+        f"成分专家要从成分浓度、作用机理角度分析护肤品；\n"
+        f"4. 要给出可操作的建议或专业判断，让读者感受到「这是专业人士在分享」。\n\n"
         f"你必须同时产出「小红书」和「朋友圈」两个版本。\n"
         f"小红书机制：{PLATFORM_GUIDE['小红书']}\n"
         f"朋友圈机制：{PLATFORM_GUIDE['朋友圈']}\n\n"
@@ -318,10 +347,12 @@ def _build_user_prompt(context: dict) -> str:
         parts.append(f"关键词：{context['keywords']}")
     brief = "\n".join(parts) if parts else "（自由发挥，围绕种草好物撰写）"
     return (
-        f"请根据以下信息创作种草文案：\n{brief}\n\n"
-        f"要求：代入角色人设，分别产出小红书与朋友圈版本；"
-        f"小红书要有爆款标题+分段正文+话题标签；朋友圈要口语真实。"
-        f"两个版本正文均不超过 500 字符。"
+        f"请以你的角色身份，根据以下信息撰写种草文案：\n{brief}\n\n"
+        f"要求：\n"
+        f"- 以「我」的第一人称发帖，体现你的角色身份与专业视角；\n"
+        f"- 用你的专业知识/经验对产品给出具体描述、分析和建议；"
+        f"- 小红书要有爆款标题+分段正文+话题标签；朋友圈要口语真实；"
+        f"- 两个版本正文均不超过 500 字符。"
     )
 
 
@@ -396,37 +427,43 @@ def _template_generate(role_name: str, role_meta: dict, industry: str, context: 
     brand = context.get("brand") or "这款"
     scene = context.get("scene") or "日常使用"
     emo = role_meta["emoji"]
+    perspective = role_meta.get("perspective", "从真实使用角度分享体验")
     style = _role_style(role_name)
 
-    # 不同风格的开头与信任话术（自然化，不再原样打印人设提示词）
     if style == "expert":
-        open_line = f"我是{role_name}，{scene}最在意的其实就是{kw_all}这件事。"
-        trust = f"从专业角度看完，{brand}在{kw_main}上确实站得住脚"
-        wechat_tone = "说句客观的话"
+        intro = f"我是{role_name}，{perspective}。"
+        verdict = f"从专业角度审完，{brand}在{kw_main}上确实站得住脚"
+        advice = (f"💡 给大家几点专业建议：①{kw_main}要重点关注核心指标；"
+                  f"②{scene}场景下优先考虑适配性；③搭配使用效果更佳。")
+        wechat_tone = "从专业角度说句客观的话"
     elif style == "real":
-        open_line = f"作为{role_name}，{scene}踩过的坑真的不少。"
-        trust = f"亲测{brand}一阵子，{kw_main}这块体感是实打实的好"
+        intro = f"作为{role_name}，{perspective}。"
+        verdict = f"亲测{brand}一阵子，{kw_main}这块体感是实打实的好"
+        advice = (f"💡 给同样纠结的朋友几点建议：①{kw_main}要结合自身情况选；"
+                  f"②{scene}用下来确实顺手；③别盲目跟风，适合自己的才重要。")
         wechat_tone = "掏心窝子安利"
     else:
-        open_line = f"{role_name}上线～{scene}想舒服点，{kw_all}真的不能凑合。"
-        trust = f"用了{brand}之后，{kw_main}直接拉满"
+        intro = f"{role_name}上线～{perspective}。"
+        verdict = f"用了{brand}之后，{kw_main}直接拉满"
+        advice = (f"💡 几个小tips：①{kw_main}建议这样用更出彩；"
+                  f"②{scene}场景下体验感最佳；③搭配同系列效果翻倍。")
         wechat_tone = "真心觉得"
 
-    xhs_title = f"{emo} {role_name}来说句大实话｜{brand}{kw_main}值得入吗"
+    xhs_title = f"{emo} {role_name}视角｜{brand}{kw_main}到底怎么样"
     xhs_body = (
-        f"{emo} {open_line}\n"
-        f"📌 之前的痛点：{kw_all}的产品要么踩雷要么不顶用，钱包和心情一起受伤。\n"
-        f"✅ 遇到{brand}之后真香：{trust}，性价比也能打。\n"
-        f"💡 种草点：{kw_main}表现在线，{scene}用它顺手又安心。\n"
-        f"👉 想看详细测评的姐妹评论区扣1，下期安排～"
+        f"{emo} {intro}\n"
+        f"📌 关于{brand}，{kw_all}这几个点是我最看重的。\n"
+        f"✅ {verdict}，{scene}用它确实顺手。\n"
+        f"{advice}\n"
+        f"👉 想深入了解的评论区聊，下期展开讲～"
     )
     tag_set = [f"#{industry}", f"#{kw_main}", "#好物分享", "#种草", "#亲测"]
     if context.get("brand"):
         tag_set.insert(1, f"#{context['brand']}")
     xhs_tags = tag_set
     wechat_body = (
-        f"{emo} 最近在{scene}用上{brand}，{wechat_tone}：{kw_main}这块挺能打，"
-        f"安利给同样纠结的姐妹～有同款吗？"
+        f"{emo} {intro}{wechat_tone}：{brand}的{kw_main}这块挺能打，"
+        f"{scene}用下来确实顺手，安利给同样纠结的朋友～"
     )
     xhs_body = _truncate(xhs_body, 500)
     wechat_body = _truncate(wechat_body, 500)
