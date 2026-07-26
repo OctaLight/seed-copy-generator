@@ -10,7 +10,14 @@
 import json
 import os
 import re
+import sys
+import urllib.error
 import urllib.request
+from typing import Optional
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure") and _stream.encoding and _stream.encoding.lower() != "utf-8":
+        _stream.reconfigure(encoding="utf-8")
 
 # ============================================================
 # 1. 行业 -> 角色（人设）库
@@ -242,7 +249,16 @@ def detect_industry(text: str) -> str:
     return best
 
 
-def get_roles(industry: str, role: str = None):
+def list_industries() -> dict:
+    """返回 {行业: [角色名, ...]}，供 CLI --list 使用。"""
+    result = {}
+    for ind, meta in INDUSTRIES.items():
+        result[ind] = list(meta["roles"].keys())
+    result["通用好物"] = list(GENERIC_ROLE.keys())
+    return result
+
+
+def get_roles(industry: str, role: Optional[str] = None):
     """返回 [(role_name, role_meta), ...]"""
     if industry == "通用好物" or industry not in INDUSTRIES:
         if role and role in GENERIC_ROLE:
@@ -261,7 +277,7 @@ def _truncate(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     # 在句子边界截断
-    for sep in ["。", "！", "！", "?", "？", "\n"]:
+    for sep in ["。", "!", "！", "?", "？", "\n"]:
         idx = text.rfind(sep, 0, limit)
         if idx > limit * 0.6:
             return text[:idx + 1].strip()
@@ -271,7 +287,7 @@ def _truncate(text: str, limit: int) -> str:
 # ============================================================
 # 4. LLM 生成（OpenAI 兼容）
 # ============================================================
-def _build_system_prompt(role_name, role_meta, industry):
+def _build_system_prompt(role_name: str, role_meta: dict, industry: str) -> str:
     return (
         f"你是一位种草文案写手。请严格代入以下人设角色进行创作：\n"
         f"行业：{industry}\n"
@@ -284,13 +300,13 @@ def _build_system_prompt(role_name, role_meta, industry):
         f"小红书机制：{PLATFORM_GUIDE['小红书']}\n"
         f"朋友圈机制：{PLATFORM_GUIDE['朋友圈']}\n\n"
         f"只输出 JSON，格式严格如下（不要任何额外说明）：\n"
-        f'{{"xhs_title":"", "xhs_body":"", "xhs_tags":["",""], '
+        f'{{"xhs_title":"", "xhs_body":"", "xhs_tags":["","",""], '
         f'"wechat_body":""}}\n'
         f"注意：xhs_body 与 wechat_body 均不得超过 500 字符。"
     )
 
 
-def _build_user_prompt(context: dict):
+def _build_user_prompt(context: dict) -> str:
     parts = []
     if context.get("brand"):
         parts.append(f"品牌/产品：{context['brand']}")
@@ -309,27 +325,41 @@ def _build_user_prompt(context: dict):
     )
 
 
-def _llm_chat(system, user, api_key, base_url, model):
+def _llm_chat(system: str, user: str, api_key: str, base_url: str, model: str) -> str:
     url = base_url.rstrip("/") + "/chat/completions"
-    body = json.dumps({
+    payload = {
         "model": model,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
         "temperature": 0.9,
-        "response_format": {"type": "json_object"},
-    }).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers={
+    }
+    headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-    })
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    return data["choices"][0]["message"]["content"]
+    }
+
+    def _post(use_json_format: bool):
+        body = json.dumps({**payload, "response_format": {"type": "json_object"}}).encode("utf-8") \
+            if use_json_format else json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers=headers)
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        return data["choices"][0]["message"]["content"]
+
+    try:
+        return _post(use_json_format=True)
+    except urllib.error.HTTPError as e:
+        if e.code == 400:
+            return _post(use_json_format=False)
+        body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"LLM 接口返回 HTTP {e.code}：{body[:200]}") from e
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"LLM 接口连接失败：{e.reason}") from e
 
 
-def _extract_json(text: str):
+def _extract_json(text: str) -> dict:
     try:
         return json.loads(text)
     except Exception:
@@ -354,11 +384,11 @@ def _role_style(role_name: str) -> str:
     return "vibe"
 
 
-def _split_kw(kw: str):
+def _split_kw(kw: str) -> list:
     return [k for k in re.split(r"[\s,，、]+", kw) if k]
 
 
-def _template_generate(role_name, role_meta, industry, context):
+def _template_generate(role_name: str, role_meta: dict, industry: str, context: dict) -> dict:
     kw_raw = context.get("keywords") or context.get("topic") or "好物"
     kws = _split_kw(kw_raw)
     kw_main = kws[0] if kws else "好物"
@@ -411,8 +441,9 @@ def _template_generate(role_name, role_meta, industry, context):
 # ============================================================
 # 6. 主入口
 # ============================================================
-def generate(context: dict, industry: str = None, role: str = None,
-             api_key: str = None, base_url: str = None, model: str = None):
+def generate(context: dict, industry: Optional[str] = None, role: Optional[str] = None,
+             api_key: Optional[str] = None, base_url: Optional[str] = None,
+             model: Optional[str] = None) -> list:
     """
     context: {brand, scene, topic, keywords}
     返回 list of {industry, role, xhs_title, xhs_body, xhs_tags, wechat_body, source}
@@ -454,12 +485,11 @@ def generate(context: dict, industry: str = None, role: str = None,
 
 
 if __name__ == "__main__":
-    import sys
     ctx = {
-        "brand": sys.argv[1] if len(sys.argv) > 1 else "",
-        "scene": sys.argv[2] if len(sys.argv) > 2 else "",
-        "topic": sys.argv[3] if len(sys.argv) > 3 else "",
-        "keywords": sys.argv[4] if len(sys.argv) > 4 else "",
+        "brand": "清润",
+        "scene": "通勤",
+        "topic": "夏季清爽护肤",
+        "keywords": "控油 清爽 不闷痘",
     }
     out = generate(ctx, api_key=os.getenv("LLM_API_KEY"))
     print(json.dumps(out, ensure_ascii=False, indent=2))

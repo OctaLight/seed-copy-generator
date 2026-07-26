@@ -5,6 +5,8 @@
   python seed_copy.py --topic "夏季清爽护肤" --brand "清润" --scene "通勤" --keywords "控油 清爽 不闷痘"
   python seed_copy.py --industry 美妆护肤 --role 成分党专家 --keywords "抗老 精华"
   python seed_copy.py --topic "周末露营咖啡" --brand "便携咖啡机" --push
+  python seed_copy.py --list
+  python seed_copy.py --topic "测试" --dry-run
 
 环境变量（LLM 模式，可选）：
   LLM_API_KEY   你的 API Key（DeepSeek / OpenAI 兼容）
@@ -20,8 +22,12 @@ import subprocess
 import sys
 from datetime import datetime
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure") and _stream.encoding and _stream.encoding.lower() != "utf-8":
+        _stream.reconfigure(encoding="utf-8")
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from engine import generate, detect_industry  # noqa: E402
+from engine import generate, list_industries  # noqa: E402
 
 MAX_CHARS = 500
 
@@ -31,7 +37,7 @@ def _slugify(text: str) -> str:
     return s[:40].strip("_") or "seed"
 
 
-def _render_md(results, context):
+def _render_md(results: list, context: dict) -> str:
     lines = ["# 种草文案生成结果\n"]
     meta = {k: v for k, v in context.items() if v}
     lines.append(f"> 生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M')}  ")
@@ -54,22 +60,54 @@ def _render_md(results, context):
     return "\n".join(lines)
 
 
-def _git_push(repo_dir, remote, branch, files, msg):
+def _git_push(repo_dir: str, remote: str, branch: str, files: list, msg: str) -> str:
     """git add + commit + push。需本地已配置好凭证/SSH。"""
-    try:
-        subprocess.run(["git", "-C", repo_dir, "add", *files], check=True)
-        # 若无可提交改动则跳过
-        status = subprocess.run(
-            ["git", "-C", repo_dir, "status", "--porcelain"],
-            capture_output=True, text=True)
-        if not status.stdout.strip():
-            return "nothing to commit"
-        subprocess.run(["git", "-C", repo_dir, "commit", "-m", msg], check=True)
-        if remote:
-            subprocess.run(["git", "-C", repo_dir, "push", remote, branch], check=True)
-        return "committed" + (f" & pushed to {remote}/{branch}" if remote else "")
-    except subprocess.CalledProcessError as e:
-        return f"git error: {e}"
+    def _run(cmd):
+        return subprocess.run(
+            ["git", "-C", repo_dir, *cmd],
+            capture_output=True, text=True,
+        )
+
+    r = _run(["add", *files])
+    if r.returncode != 0:
+        return f"git add 失败：{r.stderr.strip() or r.stdout.strip()}"
+
+    status = _run(["status", "--porcelain"])
+    if not status.stdout.strip():
+        return "nothing to commit"
+
+    r = _run(["commit", "-m", msg])
+    if r.returncode != 0:
+        return f"git commit 失败：{r.stderr.strip() or r.stdout.strip()}"
+
+    if remote:
+        r = _run(["push", remote, branch])
+        if r.returncode != 0:
+            return f"git push 失败：{r.stderr.strip() or r.stdout.strip()}"
+        return f"committed & pushed to {remote}/{branch}"
+    return "committed"
+
+
+def _print_industries():
+    industries = list_industries()
+    print("可用行业及角色：")
+    for ind, roles in industries.items():
+        print(f"  {ind}：{' / '.join(roles)}")
+
+
+def _validate(industry, role):
+    industries = list_industries()
+    if industry and industry not in industries:
+        print(f"[警告] 行业「{industry}」不存在，将自动识别。可选："
+              f"{'、'.join(industries.keys())}", file=sys.stderr)
+        return None
+    if industry and role:
+        roles = industries.get(industry, [])
+        if role not in roles:
+            print(f"[警告] 行业「{industry}」下无角色「{role}」，"
+                  f"将生成该行业全部角色。可选：{'、'.join(roles)}", file=sys.stderr)
+            return None
+    return industry
 
 
 def main():
@@ -84,7 +122,13 @@ def main():
     p.add_argument("--push", action="store_true", help="生成后 git 提交并推送")
     p.add_argument("--remote", default="origin", help="git remote 名，默认 origin")
     p.add_argument("--branch", default="main", help="git 分支，默认 main")
+    p.add_argument("--list", action="store_true", help="列出所有行业与角色后退出")
+    p.add_argument("--dry-run", action="store_true", help="仅生成并打印到终端，不写文件")
     args = p.parse_args()
+
+    if args.list:
+        _print_industries()
+        return
 
     context = {
         "brand": args.brand or "",
@@ -93,6 +137,8 @@ def main():
         "keywords": args.keywords or "",
     }
 
+    industry = _validate(args.industry, args.role)
+
     api_key = os.getenv("LLM_API_KEY")
     if not api_key:
         print("[提示] 未检测到 LLM_API_KEY，使用离线模板兜底；"
@@ -100,17 +146,20 @@ def main():
 
     results = generate(
         context,
-        industry=args.industry,
+        industry=industry,
         role=args.role,
         api_key=api_key,
         base_url=os.getenv("LLM_BASE_URL"),
         model=os.getenv("LLM_MODEL"),
     )
 
-    # 输出
+    if args.dry_run:
+        print(_render_md(results, context))
+        return
+
     os.makedirs(args.out, exist_ok=True)
     slug = _slugify(args.topic or args.brand or args.keywords or "seed")
-    ts = datetime.now().strftime("%Y%m%d_%H%M")
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     md_path = os.path.join(args.out, f"{slug}_{ts}.md")
     json_path = os.path.join(args.out, f"{slug}_{ts}.json")
     with open(md_path, "w", encoding="utf-8") as f:
@@ -122,7 +171,6 @@ def main():
     print(f"   Markdown: {md_path}")
     print(f"   JSON:     {json_path}")
 
-    # 推送
     if args.push:
         repo_dir = os.path.dirname(os.path.abspath(__file__))
         msg = f"chore: 种草文案 {slug} ({len(results)}条)"

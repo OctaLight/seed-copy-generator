@@ -1,3 +1,28 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# 虚拟环境
 .venv/
+venv/
+env/
+
+# 环境变量（含 API Key，切勿提交）
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 注意：output/ 不在此列，因为 --push 需要提交生成的文案文件
